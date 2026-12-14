@@ -24,7 +24,11 @@ export async function GET() {
     try {
       const cached = await edgeCache.match(cacheKey)
       if (cached) {
-        return cached
+        return new NextResponse(cached.body, {
+          status: cached.status,
+          statusText: cached.statusText,
+          headers: new Headers(cached.headers),
+        })
       }
     }
     catch {
