@@ -10,10 +10,27 @@ import { getBaseUrl } from '@/lib/seo'
 
 const md = markdownit()
 
+const RSS_CACHE_TTL_SECONDS = 3600
+const RSS_BROWSER_TTL_SECONDS = 300
+
 export const revalidate = 3600
 
 export async function GET() {
   const baseUrl = getBaseUrl()
+  const cacheKey = new Request(`${baseUrl}/rss.xml`, { method: 'GET' })
+  const edgeCache = (caches as CacheStorage & { default?: Cache }).default
+
+  if (edgeCache) {
+    try {
+      const cached = await edgeCache.match(cacheKey)
+      if (cached) {
+        return cached
+      }
+    }
+    catch {
+      // Fall through to regenerate the feed if the edge cache is unavailable.
+    }
+  }
 
   // 如果没有缓存，生成新的响应
   const feed = new Podcast({
@@ -82,9 +99,20 @@ export async function GET() {
 
   const response = new NextResponse(feed.buildXml(), {
     headers: {
-      'Content-Type': 'application/xml',
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': `public, max-age=${RSS_BROWSER_TTL_SECONDS}, s-maxage=${RSS_CACHE_TTL_SECONDS}, stale-while-revalidate=86400`,
+      'Cloudflare-CDN-Cache-Control': `public, max-age=${RSS_CACHE_TTL_SECONDS}, stale-while-revalidate=86400, stale-if-error=604800`,
     },
   })
+
+  if (edgeCache) {
+    try {
+      await edgeCache.put(cacheKey, response.clone())
+    }
+    catch {
+      // Ignore cache write errors so feed delivery still succeeds.
+    }
+  }
 
   return response
 }

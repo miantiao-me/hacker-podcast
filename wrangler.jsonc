@@ -19,10 +19,13 @@
   },
   "observability": {
     "traces": {
-      "enabled": true
+      "enabled": true,
+      "head_sampling_rate": 0.05
     },
     "logs": {
-      "enabled": true
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": false
     }
   },
   "placement": {
