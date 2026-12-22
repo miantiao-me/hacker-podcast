@@ -5,6 +5,8 @@
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "hacker-podcast-worker",
+  "workers_dev": false,
+  "preview_urls": false,
   "main": "./index.ts",
   "minify": true,
   "upload_source_maps": true,

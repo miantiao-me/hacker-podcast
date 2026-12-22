@@ -5,6 +5,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "hacker-podcast",
+  "workers_dev": false,
+  "preview_urls": false,
   "main": "vinext/server/app-router-entry",
   "upload_source_maps": true,
   "compatibility_date": "2026-02-12",
